@@ -3,6 +3,18 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./App.css";
+import { initBotId } from "botid/client/core";
+initBotId({
+  protect: [
+    {
+      path: "/api/verify",
+      method: "POST",
+      advancedOptions: {
+        checkLevel: "basic"
+      }
+    }
+  ]
+});
 
 // Basic anti-inspection deterrents for production browsers
 if (import.meta.env.PROD && typeof window !== "undefined") {
