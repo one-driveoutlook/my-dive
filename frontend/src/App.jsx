@@ -1583,6 +1583,14 @@ useEffect(() => {
                     {showPassword ? translations.hide : translations.show}
                                     </button>
                 </div>
+                <div
+  ref={turnstileContainer}
+  style={{
+    marginTop: 18,
+    display: "flex",
+    justifyContent: "center"
+  }}
+/>
               </label>
 
               <div style={{ marginTop: 18, marginBottom: 12 }}>
