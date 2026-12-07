@@ -2,6 +2,8 @@
 import { checkBotId } from "botid/server";
 
 const METHODS_TO_PROTECT = new Set([
+  "GET",
+  "HEAD",
   "POST",
   "PUT",
   "PATCH",
