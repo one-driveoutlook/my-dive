@@ -84,8 +84,8 @@ const authLimiter = rateLimit({
   }
 });
 
-app.use("/api/auth", requireVercelProxy, authLimiter, require("./auth"));
-app.use("/api/files", requireVercelProxy, require("./files"));
+app.use("/api/auth", authLimiter, require("./auth"));
+app.use("/api/files", require("./files"));
 
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
