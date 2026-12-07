@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "/api";
-const turnstileContainer = useRef(null);
 
 function getEmailTheme(value) {
   const emailValue = String(value || "").trim().toLowerCase();
@@ -439,6 +438,7 @@ export default function App() {
     : "";
 
   const fileInput = useRef(null);
+  const turnstileContainer = useRef(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
