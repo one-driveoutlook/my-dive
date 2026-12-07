@@ -7,7 +7,10 @@ export async function POST(request) {
 
     if (isBot) {
       return Response.json(
-        { verified: false, error: "Automated traffic blocked" },
+        {
+          verified: false,
+          message: "Automated traffic blocked",
+        },
         {
           status: 403,
           headers: { "Cache-Control": "no-store" },
@@ -16,18 +19,27 @@ export async function POST(request) {
     }
 
     return Response.json(
-      { verified: true },
+      {
+        verified: true,
+        message: "Request passed BotID verification",
+      },
       {
         status: 200,
         headers: { "Cache-Control": "no-store" },
       }
     );
   } catch (error) {
-    console.error("BotID verification failed:", error);
+    console.error("BotID error:", error);
 
     return Response.json(
-      { verified: false, error: "Verification failed" },
-      { status: 500 }
+      {
+        verified: false,
+        message: "Verification unavailable",
+      },
+      {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }

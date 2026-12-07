@@ -1,4 +1,5 @@
 
+const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -43,6 +44,25 @@ app.use(cors({
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
+function requireVercelProxy(req, res, next) {
+  const expected = process.env.BACKEND_PROXY_SECRET || "";
+  const received = req.get("x-my-drive-proxy-secret") || "";
+
+  const expectedBuffer = Buffer.from(expected);
+  const receivedBuffer = Buffer.from(received);
+
+  if (
+    !expected ||
+    expectedBuffer.length !== receivedBuffer.length ||
+    !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+  ) {
+    return res.status(403).json({
+      error: "Direct API access is not allowed."
+    });
+  }
+
+  next();
+}
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "online",
@@ -64,8 +84,8 @@ const authLimiter = rateLimit({
   }
 });
 
-app.use("/api/auth", authLimiter, require("./auth"));
-app.use("/api/files", require("./files"));
+app.use("/api/auth", requireVercelProxy, authLimiter, require("./auth"));
+app.use("/api/files", requireVercelProxy, require("./files"));
 
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
