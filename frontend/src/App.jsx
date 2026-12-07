@@ -398,6 +398,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [backend, setBackend] = useState("Connecting...");
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
