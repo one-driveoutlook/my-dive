@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "/api";
+const turnstileContainer = useRef(null);
 
 function getEmailTheme(value) {
   const emailValue = String(value || "").trim().toLowerCase();
