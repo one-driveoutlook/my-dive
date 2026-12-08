@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
-export default function TurnstileWidget({ onToken }) {
+export default function TurnstileWidget() {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -11,6 +11,7 @@ export default function TurnstileWidget({ onToken }) {
 
     let widgetId;
     let cancelled = false;
+    let script;
 
     const renderWidget = () => {
       if (cancelled || !window.turnstile || !containerRef.current) return;
@@ -19,9 +20,6 @@ export default function TurnstileWidget({ onToken }) {
 
       widgetId = window.turnstile.render(containerRef.current, {
         sitekey: SITE_KEY,
-        callback: (token) => onToken(token),
-        "expired-callback": () => onToken(""),
-        "error-callback": () => onToken(""),
         theme: "light",
       });
     };
@@ -29,21 +27,20 @@ export default function TurnstileWidget({ onToken }) {
     if (window.turnstile) {
       renderWidget();
     } else {
-      const existing = document.querySelector(
+      script = document.querySelector(
         'script[src*="challenges.cloudflare.com/turnstile"]'
       );
 
-      if (!existing) {
-        const script = document.createElement("script");
+      if (script) {
+        script.addEventListener("load", renderWidget);
+      } else {
+        script = document.createElement("script");
         script.src =
           "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
         script.async = true;
         script.defer = true;
         script.onload = renderWidget;
         document.head.appendChild(script);
-      } else {
-        existing.addEventListener("load", renderWidget);
-        if (window.turnstile) renderWidget();
       }
     }
 
@@ -53,7 +50,7 @@ export default function TurnstileWidget({ onToken }) {
         window.turnstile.remove(widgetId);
       }
     };
-  }, [onToken]);
+  }, []);
 
   if (!SITE_KEY) {
     return <p>Turnstile site key is missing.</p>;
