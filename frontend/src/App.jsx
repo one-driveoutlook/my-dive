@@ -1513,11 +1513,6 @@ export default function App() {
                       fontSize: 15,
                       direction: isArabic ? "rtl" : "ltr"
                     }}
-                  /> 
-                  <div style={{ marginTop: 18, marginBottom: 12 }}>
-  <TurnstileWidget onToken={() => {}} />
-</div>
-
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
@@ -1539,6 +1534,10 @@ export default function App() {
                 </div>
               </label>
 
+              <div style={{ marginTop: 18, marginBottom: 12 }}>
+                <TurnstileWidget onToken={() => {}} />
+              </div>
+
               {error && (
                 <p role="alert" style={{ color: "#d93025", fontSize: 13 }}>
                   {error}
@@ -1552,6 +1551,7 @@ export default function App() {
               )}
 
               <button
+
                 type="submit"
                 disabled={loading}
                 style={{
