@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import TurnstileWidget from "./components/TurnstileWidget";
 
+import TurnstileWidget from "./components/TurnstileWidget";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "/api";
 
@@ -400,8 +400,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [backend, setBackend] = useState("Connecting...");
   const [loading, setLoading] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [show, setShow] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -1513,6 +1512,8 @@ export default function App() {
                       fontSize: 15,
                       direction: isArabic ? "rtl" : "ltr"
                     }}
+                  />
+
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
@@ -1530,7 +1531,7 @@ export default function App() {
                     }}
                   >
                     {showPassword ? translations.hide : translations.show}
-                  </button>
+                                    </button>
                 </div>
               </label>
 
@@ -1551,7 +1552,6 @@ export default function App() {
               )}
 
               <button
-
                 type="submit"
                 disabled={loading}
                 style={{
