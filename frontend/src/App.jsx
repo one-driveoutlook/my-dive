@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import TurnstileWidget from "./components/TurnstileWidget";
+
 
 const API = import.meta.env.VITE_API_URL || "/api";
 
@@ -399,7 +401,7 @@ export default function App() {
   const [backend, setBackend] = useState("Connecting...");
   const [loading, setLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -1511,7 +1513,10 @@ export default function App() {
                       fontSize: 15,
                       direction: isArabic ? "rtl" : "ltr"
                     }}
-                  />
+                  /> 
+                  <div style={{ marginTop: 18, marginBottom: 12 }}>
+  <TurnstileWidget onToken={() => {}} />
+</div>
 
                   <button
                     type="button"
