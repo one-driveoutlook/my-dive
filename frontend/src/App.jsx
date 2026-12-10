@@ -456,22 +456,24 @@ export default function App() {
 
   document.title = "My Drive";
 
-  const faviconUrl =
-    `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
+  const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
 
-  let favicon = document.querySelector('link[rel~="icon"]');
+  let link = document.querySelector('link[rel="icon"]');
 
-  if (!favicon) {
-    favicon = document.createElement("link");
-    favicon.rel = "icon";
-    document.head.appendChild(favicon);
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    document.head.appendChild(link);
   }
 
-  favicon.type = "image/png";
-  favicon.href = faviconUrl;
+  link.type = "image/png";
+  link.href = faviconUrl;
 
-}, []);
-  
+  link.onerror = () => {
+    link.href = "/favicon.ico";
+  };
+
+}, []);  
   const currentFolder = folderPath.length
     ? folderPath[folderPath.length - 1]
     : null;
