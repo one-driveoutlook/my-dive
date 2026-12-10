@@ -453,31 +453,27 @@ export default function App() {
     }
   }, []);
 
-  // Dynamically load this website's domain favicon
-  useEffect(() => {
-    document.title = driveName;
+  // Website browser-tab favicon
+useEffect(() => {
+  document.title = driveName;
 
-    const hostname = window.location.hostname;
+  const favicon = document.createElement("link");
+  favicon.rel = "icon";
+  favicon.type = "image/svg+xml";
+  favicon.href = `data:image/svg+xml,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#4285F4"/>
+      <path d="M50 20 20 72h17l30-52z" fill="#34A853"/>
+      <path d="M50 20h18l30 52H80z" fill="#FBBC04"/>
+      <path d="M20 72h65l-9 15H11z" fill="#EA4335"/>
+    </svg>
+  `)}`;
 
-    const faviconUrl =
-      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
+  document.querySelectorAll('link[rel~="icon"]').forEach(el => el.remove());
+  document.head.appendChild(favicon);
 
-    let favicon = document.querySelector('link[rel="icon"]');
-
-    if (!favicon) {
-      favicon = document.createElement("link");
-      favicon.rel = "icon";
-      document.head.appendChild(favicon);
-    }
-
-    favicon.type = "image/png";
-    favicon.href = faviconUrl;
-
-    return () => {
-      favicon.remove();
-    };
-  }, []);
-
+  return () => favicon.remove();
+}, []);
   
   const currentFolder = folderPath.length
     ? folderPath[folderPath.length - 1]
