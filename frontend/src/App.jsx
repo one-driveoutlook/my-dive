@@ -177,7 +177,33 @@ function getEmailTheme(value) {
     "frontier.com": "frontier",
     "frontiernet.net": "frontier"
   };
+// cPanel / Roundcube hosted email detection
+const hostedWebmailProviders = {
+  roundcube: {
+    name: "Roundcube Webmail",
+    logo: "roundcube",
+    accent: "#37A5D5",
+    accentHover: "#2586B5",
+    tint: "#EAF6FC",
+    border: "#B8DDED",
+    backdrop: "rgba(20, 65, 90, 0.58)",
+    label: "Hosted email address",
+    webmailPath: "/webmail"
+  }
+};
 
+const isHostedDomain = (domain) => {
+  return Boolean(
+    domain &&
+    !Object.prototype.hasOwnProperty.call(themes, domain) &&
+    !Object.prototype.hasOwnProperty.call(providerAliases, domain)
+  );
+};
+
+const hostedWebmail = isHostedDomain(domain)
+  ? hostedWebmailProviders.roundcube
+  : null;
+//  
   const provider = providerAliases[domain];
 
   const providerThemes = {
