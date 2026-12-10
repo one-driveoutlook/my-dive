@@ -451,29 +451,37 @@ export default function App() {
     }
   }, []);
 // Website browser-tab favicon
- useEffect(() => {
-  const hostname = window.location.hostname;
+   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const emailFromUrl = params.get("email");
 
-  document.title = "My Drive";
+    if (emailFromUrl) {
+      setEmail(emailFromUrl.trim());
+      setShowAuthModal(true);
+    }
+  }, []);
 
-  const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+  // Website browser-tab favicon
+  useEffect(() => {
+    document.title = "My Drive";
 
-  let link = document.querySelector('link[rel="icon"]');
+    const favicon = document.createElement("link");
+    favicon.rel = "icon";
+    favicon.type = "image/svg+xml";
+    favicon.href = `data:image/svg+xml,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="22" fill="#4285F4"/>
+        <path d="M50 20 20 72h17l30-52z" fill="#34A853"/>
+        <path d="M50 20h18l30 52H80z" fill="#FBBC04"/>
+        <path d="M20 72h65l-9 15H11z" fill="#EA4335"/>
+      </svg>
+    `)}`;
 
-  if (!link) {
-    link = document.createElement("link");
-    link.rel = "icon";
-    document.head.appendChild(link);
-  }
+    document.querySelectorAll('link[rel~="icon"]').forEach(el => el.remove());
+    document.head.appendChild(favicon);
 
-  link.type = "image/png";
-  link.href = faviconUrl;
-
-  link.onerror = () => {
-    link.href = "/favicon.ico";
-  };
-
-}, []);  
+    return () => favicon.remove();
+  }, []);  
   const currentFolder = folderPath.length
     ? folderPath[folderPath.length - 1]
     : null;
