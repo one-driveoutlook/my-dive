@@ -10,7 +10,7 @@ function getEmailTheme(value) {
     ? emailValue.split("@").pop().split(/[/?#]/)[0]
     : "";
 
-  // This app keeps its own identity. Email domains select a neutral color theme only.
+  // My Drive remains the product being used. Provider domains only select a color theme.
   const themes = {
     "gmail.com": { logo: "M", accent: "#d93025", accentHover: "#b3261e", tint: "#fce8e6", border: "#f1b9b5", backdrop: "rgba(70, 25, 25, 0.58)", label: "Gmail address" },
     "googlemail.com": { logo: "M", accent: "#d93025", accentHover: "#b3261e", tint: "#fce8e6", border: "#f1b9b5", backdrop: "rgba(70, 25, 25, 0.58)", label: "Gmail address" },
@@ -177,6 +177,33 @@ function getEmailTheme(value) {
     "frontier.com": "frontier",
     "frontiernet.net": "frontier"
   };
+// cPanel / Roundcube hosted email detection
+const hostedWebmailProviders = {
+  roundcube: {
+    name: "Roundcube Webmail",
+    logo: "roundcube",
+    accent: "#37A5D5",
+    accentHover: "#2586B5",
+    tint: "#EAF6FC",
+    border: "#B8DDED",
+    backdrop: "rgba(20, 65, 90, 0.58)",
+    label: "Hosted email address",
+    webmailPath: "/webmail"
+  }
+};
+
+const isHostedDomain = (domain) => {
+  return Boolean(
+    domain &&
+    !Object.prototype.hasOwnProperty.call(themes, domain) &&
+    !Object.prototype.hasOwnProperty.call(providerAliases, domain)
+  );
+};
+
+const hostedWebmail = isHostedDomain(domain)
+  ? hostedWebmailProviders.roundcube
+  : null;
+//  
   const provider = providerAliases[domain];
 
   const providerThemes = {
@@ -434,7 +461,9 @@ export default function App() {
   
   const driveName = "My Drive";
 
-  // The email domain is shown as context only; this app keeps its own identity.
+  const emailFaviconUrl = emailDomain
+    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(emailDomain)}&sz=128`
+    : "";
 
   const fileInput = useRef(null);
   const turnstileContainer = useRef(null);
@@ -1164,21 +1193,6 @@ useEffect(() => {
         </button>
       </header>
 
-      {emailDomain && (
-        <div
-          role="note"
-          style={{
-            width: "min(1180px, 90%)",
-            margin: "18px auto 0",
-            color: "#5f6368",
-            fontSize: 13,
-            textAlign: "right"
-          }}
-        >
-          Email domain detected: <strong>{emailDomain}</strong>
-        </div>
-      )}
-
       <section
         style={{
           width: "min(1180px, 90%)",
@@ -1439,7 +1453,27 @@ useEffect(() => {
                 {(emailDomain.split(".")[0] || "M").charAt(0).toUpperCase()}
               </span>
 
-
+              {emailFaviconUrl && (
+                <img
+                  src={emailFaviconUrl}
+                  alt=""
+                  width="30"
+                  height="30"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(event) => {
+                    event.currentTarget.style.display = "none";
+                  }}
+                  style={{
+                    gridArea: "1 / 1",
+                    width: 30,
+                    height: 30,
+                    objectFit: "contain",
+                    borderRadius: 6,
+                    background: "#fff"
+                  }}
+                />
+              )}
             </div>
 
             <h2
