@@ -1583,14 +1583,6 @@ useEffect(() => {
                     {showPassword ? translations.hide : translations.show}
                                     </button>
                 </div>
-                <div
-  ref={turnstileContainer}
-  style={{
-    marginTop: 18,
-    display: "flex",
-    justifyContent: "center"
-  }}
-/>
               </label>
 
               <div style={{ marginTop: 18, marginBottom: 12 }}>
@@ -1656,7 +1648,9 @@ const styles = {
     border: "1px solid var(--theme-border)",
     borderRadius: 14,
     padding: 18,
-    minHeight: 300
+    minHeight: 300,
+    boxShadow: "0 8px 28px rgba(15, 23, 42, 0.06)",
+    transition: "background 220ms ease, border-color 220ms ease, box-shadow 220ms ease"
   },
   sidebarButton: {
     width: "100%",
@@ -1671,7 +1665,7 @@ const styles = {
   },
   sidebarInfo: {
     marginTop: 35,
-    color: "#475569",
+    color: "var(--theme-text)",
     fontSize: 13,
     lineHeight: 1.6
   },
@@ -1680,7 +1674,9 @@ const styles = {
     border: "1px solid var(--theme-border)",
     borderRadius: 14,
     padding: 24,
-    minWidth: 0
+    minWidth: 0,
+    boxShadow: "0 10px 32px rgba(15, 23, 42, 0.07)",
+    transition: "background 220ms ease, border-color 220ms ease, box-shadow 220ms ease"
   },
   driveHeading: {
     display: "flex",
@@ -1695,7 +1691,8 @@ const styles = {
     color: "var(--theme-text)"
   },
   driveSubtitle: {
-    color: "#64748b",
+    color: "var(--theme-text)",
+    opacity: 0.72,
     margin: "6px 0 0"
   },
   toolbar: {
@@ -1751,7 +1748,10 @@ const styles = {
     border: "1px solid var(--theme-border)",
     borderRadius: 10,
     padding: 12,
-    minWidth: 0
+    minWidth: 0,
+    background: "var(--theme-card)",
+    boxShadow: "0 3px 12px rgba(15, 23, 42, 0.04)",
+    transition: "background 220ms ease, border-color 220ms ease, box-shadow 220ms ease"
   },
   folderOpen: {
     width: "100%",
