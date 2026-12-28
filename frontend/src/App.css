@@ -8,6 +8,26 @@
   text-rendering: optimizeLegibility;
 }
 
+html {
+  min-height: 100%;
+  background: #f5f7fb;
+}
+
+body {
+  min-height: 100vh;
+  background: transparent;
+}
+
+html {
+  min-height: 100%;
+  background: #f5f7fb;
+}
+
+body {
+  min-height: 100vh;
+  background: transparent;
+}
+
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -147,4 +167,99 @@ button,
 nav,
 .toolbar {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Premium animated domain website presentation background */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.page > .domain-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 20%, #334c70 0%, transparent 55%),
+    linear-gradient(135deg, #111827, #0b1220 65%, #1d293b);
+}
+
+.domain-background-image {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(16px) brightness(0.42) saturate(0.78);
+  opacity: 0.88;
+  transform: scale(1.08);
+  animation: domainBackdropMotion 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.domain-background-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(8, 17, 31, 0.72) 0%,
+      rgba(12, 24, 42, 0.46) 48%,
+      rgba(8, 17, 31, 0.68) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(62, 100, 150, 0.12),
+      rgba(4, 10, 20, 0.42)
+    );
+}
+
+.domain-background-glow {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(
+      ellipse at 25% 35%,
+      rgba(91, 145, 220, 0.18),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 75% 65%,
+      rgba(120, 160, 210, 0.12),
+      transparent 40%
+    );
+  animation: domainGlowMotion 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes domainBackdropMotion {
+  0% {
+    transform: scale(1.08) translate3d(-1.2%, -0.8%, 0);
+  }
+  50% {
+    transform: scale(1.16) translate3d(0.8%, 0.5%, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(1.4%, 1%, 0);
+  }
+}
+
+@keyframes domainGlowMotion {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .domain-background-image,
+  .domain-background-glow {
+    animation: none;
+  }
 }

@@ -1,5 +1,6 @@
 
 import TurnstileWidget from "./components/TurnstileWidget";
+import DomainBackground from "./components/DomainBackground";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "/api";
@@ -435,6 +436,12 @@ export default function App() {
   const [folders, setFolders] = useState([]);
   const [folderPath, setFolderPath] = useState([]);
   const [driveLoading, setDriveLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+
+  const handleTurnstileToken = useCallback((token) => {
+    setTurnstileToken(token);
+  }, []);
 
   const activeEmail = user?.email || email;
   const emailTheme = getEmailTheme(activeEmail);
@@ -565,13 +572,20 @@ useEffect(() => {
     event.preventDefault();
     setError("");
     setSuccess("");
+
+    if (!turnstileToken) {
+      setError("Please complete the security verification.");
+      return;
+    }
+
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
 
     const payload = {
       email: formData.get("email"),
-      password: formData.get("password")
+      password: formData.get("password"),
+      turnstileToken
     };
 
     try {
@@ -596,6 +610,8 @@ useEffect(() => {
       setError(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
+      setTurnstileToken("");
+      setTurnstileResetKey((key) => key + 1);
     }
   }
 
@@ -1116,12 +1132,13 @@ useEffect(() => {
       style={{
         ...themeVariables,
         minHeight: "100vh",
-        background: emailTheme.pageBackground || `linear-gradient(135deg, ${emailTheme.tint} 0%, #ffffff 48%, ${emailTheme.tint} 100%)`,
+        background: "transparent",
         transition: "background 220ms ease",
         color: "#202124",
         fontFamily: "Arial, Roboto, sans-serif"
       }}
     >
+      <DomainBackground email={email} />
       <header
         className="topbar"
         style={{
@@ -1585,8 +1602,23 @@ useEffect(() => {
                 </div>
               </label>
 
-              <div style={{ marginTop: 18, marginBottom: 12 }}>
-                <TurnstileWidget onToken={() => {}} />
+              <div
+                className="turnstile-login-area"
+                style={{
+                  width: "100%",
+                  maxWidth: 304,
+                  minHeight: 66,
+                  margin: "20px auto 8px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden"
+                }}
+              >
+                <TurnstileWidget
+                  key={turnstileResetKey}
+                  onToken={handleTurnstileToken}
+                />
               </div>
 
               {error && (
