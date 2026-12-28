@@ -46,9 +46,7 @@ function loadTurnstileScript() {
       script = document.createElement("script");
       script.src = SCRIPT_URL;
       script.async = true;
-      script.defer = true;
       script.dataset.turnstileManaged = "true";
-      document.head.appendChild(script);
     }
 
     script.addEventListener("load", () => finish(), { once: true });
@@ -60,6 +58,8 @@ function loadTurnstileScript() {
 
     if (window.turnstile) {
       finish();
+    } else if (!script.isConnected) {
+      document.head.appendChild(script);
     }
   });
 
