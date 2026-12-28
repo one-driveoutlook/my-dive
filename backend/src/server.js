@@ -31,7 +31,7 @@ app.use(cors({
     if (
       !origin ||
       allowedOrigins.has(origin) ||
-      /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin)
+      (/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin) || /^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(origin))
     ) {
       return callback(null, true);
     }
