@@ -283,3 +283,34 @@ nav,
 .drive-preview-message{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px;color:#e2e8f0;text-align:center}
 @media(max-width:600px){.drive-preview-toolbar{padding:12px}.drive-preview-title strong{max-width:40vw}.drive-preview-actions button{padding:8px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.drive-preview-overlay *{animation:none!important;transition:none!important}}
+
+
+/* Domain-themed document presentation background on the signed-in dashboard */
+.page:has(.drive-domain-background) {
+  position: relative;
+  isolation: isolate;
+}
+
+.page:has(.drive-domain-background) > .drive-domain-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.page:has(.drive-domain-background) > header,
+.page:has(.drive-domain-background) > section,
+.page:has(.drive-domain-background) > footer {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drive-domain-background,
+  .drive-domain-background * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

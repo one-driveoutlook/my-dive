@@ -932,6 +932,9 @@ useEffect(() => {
           transition: "background 220ms ease"
         }}
       >
+        <div className="drive-domain-background" aria-hidden="true">
+          <DomainBackground email={email} />
+        </div>
         <header
           className="topbar"
           style={{
