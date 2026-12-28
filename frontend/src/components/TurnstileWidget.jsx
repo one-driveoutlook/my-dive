@@ -106,13 +106,15 @@ export default function TurnstileWidget({ onToken }) {
           "expired-callback": () => {
             if (!cancelled) onTokenRef.current("");
           },
-          "error-callback": () => {
+          "error-callback": (errorCode) => {
+            console.error("Cloudflare Turnstile error code:", errorCode);
             if (!cancelled) {
               onTokenRef.current("");
               setError(
-                "Cloudflare verification failed to load. Please refresh and try again."
+                `Cloudflare verification failed (code: ${errorCode || "unknown"}). Please refresh and try again.`
               );
             }
+            return false;
           },
         });
       })
