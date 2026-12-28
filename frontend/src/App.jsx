@@ -423,6 +423,17 @@ const hostedWebmail = isHostedDomain(domain)
   };
 }
 
+
+function getPreviewKind(file) {
+  const ext = String(file?.name || "").split(".").pop().toLowerCase();
+  if (ext === "pdf") return "pdf";
+  if (["png","jpg","jpeg","gif","webp","svg","avif","bmp"].includes(ext)) return "image";
+  if (["mp4","webm","mov","m4v","ogv"].includes(ext)) return "video";
+  if (["mp3","wav","ogg","m4a","aac","flac"].includes(ext)) return "audio";
+  if (["txt","md","csv","json","log","xml"].includes(ext)) return "text";
+  return "unsupported";
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [backend, setBackend] = useState("Connecting...");
@@ -438,6 +449,12 @@ export default function App() {
   const [driveLoading, setDriveLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [previewFile, setPreviewFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewText, setPreviewText] = useState("");
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState("");
+
 
   const handleTurnstileToken = useCallback((token) => {
     setTurnstileToken(token);
@@ -706,6 +723,46 @@ useEffect(() => {
       setLoading(false);
       event.target.value = "";
     }
+  }
+
+  async function previewFileItem(file) {
+    setPreviewFile(file);
+    setPreviewLoading(true);
+    setPreviewError("");
+    setPreviewText("");
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl("");
+
+    try {
+      const response = await fetch(`${API}/files/${file.id}/download`, {
+        credentials: "include"
+      });
+      if (!response.ok) {
+        let message = "Preview could not be loaded.";
+        try {
+          const data = await response.json();
+          message = data.error || data.message || message;
+        } catch {}
+        throw new Error(message);
+      }
+      const blob = await response.blob();
+      const kind = getPreviewKind(file);
+      if (kind === "text") setPreviewText(await blob.text());
+      else if (kind !== "unsupported") setPreviewUrl(URL.createObjectURL(blob));
+    } catch (err) {
+      setPreviewError(err.message || "Preview unavailable.");
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
+
+  function closePreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl("");
+    setPreviewText("");
+    setPreviewError("");
+    setPreviewFile(null);
+    setPreviewLoading(false);
   }
 
   async function downloadFile(file) {
@@ -1091,6 +1148,12 @@ useEffect(() => {
                         <span style={styles.fileActions}>
                           <button
                             type="button"
+                            onClick={() => previewFileItem(file)}
+                          >
+                            Preview
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => downloadFile(file)}
                           >
                             Download
@@ -1116,6 +1179,33 @@ useEffect(() => {
             )}
           </section>
         </section>
+
+        {previewFile && (
+          <div className="drive-preview-overlay" role="dialog" aria-modal="true" aria-label={`Preview ${previewFile.name}`}>
+            <div className="drive-preview-shell" style={{ "--preview-accent": emailTheme.accent, "--preview-backdrop": emailTheme.backdrop }}>
+              <div className="drive-preview-toolbar">
+                <div className="drive-preview-title">
+                  <small>MY DRIVE · PRESENTATION VIEW</small>
+                  <strong>{previewFile.name}</strong>
+                </div>
+                <div className="drive-preview-actions">
+                  <button type="button" onClick={() => downloadFile(previewFile)}>Download</button>
+                  <button type="button" onClick={closePreview}>Close ✕</button>
+                </div>
+              </div>
+              <div className="drive-preview-stage">
+                {previewLoading ? <div className="drive-preview-message">Preparing preview…</div>
+                : previewError ? <div className="drive-preview-message">{previewError}</div>
+                : getPreviewKind(previewFile) === "pdf" && previewUrl ? <iframe className="drive-preview-document" src={previewUrl} title={previewFile.name} />
+                : getPreviewKind(previewFile) === "image" && previewUrl ? <img className="drive-preview-image" src={previewUrl} alt={previewFile.name} />
+                : getPreviewKind(previewFile) === "video" && previewUrl ? <video className="drive-preview-video" src={previewUrl} controls playsInline />
+                : getPreviewKind(previewFile) === "audio" && previewUrl ? <div className="drive-preview-audio"><strong>{previewFile.name}</strong><audio src={previewUrl} controls /></div>
+                : getPreviewKind(previewFile) === "text" ? <pre className="drive-preview-text">{previewText}</pre>
+                : <div className="drive-preview-message"><strong>This file type cannot be previewed.</strong><span>Download it to open with a compatible application.</span><button type="button" onClick={() => downloadFile(previewFile)}>Download file</button></div>}
+              </div>
+            </div>
+          </div>
+        )}
 
         <footer>
           <span>© 2026 {driveName}</span>
