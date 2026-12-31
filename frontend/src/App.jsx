@@ -483,7 +483,10 @@ export default function App() {
     .match(/^[^@\s]+@([^@\s]+)$/)?.[1] || "";
 
   
-  const driveName = "My Drive";
+  const driveName = emailDomain
+    ? emailDomain.split(".")[0].split("-").filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
+    : "Company";
 
   const emailFaviconUrl = emailDomain
     ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(emailDomain)}&sz=128`
@@ -990,6 +993,27 @@ useEffect(() => {
           </div>
         </header>
 
+        <section className="drive-demo-presentation">
+          <div className="drive-demo-copy">
+            <span className="drive-demo-eyebrow">{driveName.toUpperCase()} EXPERIENCE</span>
+            <h2>Your documents. Ready to share.</h2>
+            <p>Discover a simpler way to share files and preview documents.</p>
+          </div>
+          <details className="drive-demo-player">
+            <summary>
+              <span className="drive-demo-play">▶</span>
+              <span>Watch how it works</span>
+            </summary>
+            <div className="drive-demo-video-wrap">
+              <video controls playsInline preload="metadata">
+                <source src="/videos/drive-demo.mp4" type="video/mp4" />
+                Your browser does not support video playback.
+              </video>
+            </div>
+          </details>
+        </section>
+
+
         <section style={{ ...styles.dashboard, background: "transparent" }}>
           <aside style={styles.sidebar}>
             <button
@@ -1188,7 +1212,7 @@ useEffect(() => {
             <div className="drive-preview-shell" style={{ "--preview-accent": emailTheme.accent, "--preview-backdrop": emailTheme.backdrop }}>
               <div className="drive-preview-toolbar">
                 <div className="drive-preview-title">
-                  <small>MY DRIVE · PRESENTATION VIEW</small>
+                  <small>{driveName.toUpperCase()} · PRESENTATION VIEW</small>
                   <strong>{previewFile.name}</strong>
                 </div>
                 <div className="drive-preview-actions">
